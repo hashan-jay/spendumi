@@ -63,7 +63,7 @@ public class SpendumiDbContext : DbContext
             entity.HasOne(x => x.User).WithMany(x => x.Transactions).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(x => x.TransferAccount).WithMany().HasForeignKey(x => x.TransferAccountId).OnDelete(DeleteBehavior.Restrict);
-            entity.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(x => new { x.UserId, x.Date });
         });
 
@@ -82,7 +82,7 @@ public class SpendumiDbContext : DbContext
             entity.Property(x => x.TargetAmount).HasPrecision(18, 2);
             entity.Property(x => x.CurrentAmount).HasPrecision(18, 2);
             entity.HasOne(x => x.User).WithMany(x => x.Goals).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<RecurringItem>(entity =>
@@ -92,8 +92,8 @@ public class SpendumiDbContext : DbContext
             entity.Property(x => x.Frequency).HasMaxLength(16);
             entity.Property(x => x.Amount).HasPrecision(18, 2);
             entity.HasOne(x => x.User).WithMany(x => x.RecurringItems).HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
-            entity.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.SetNull);
-            entity.HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasOne(x => x.Category).WithMany().HasForeignKey(x => x.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(x => x.Account).WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

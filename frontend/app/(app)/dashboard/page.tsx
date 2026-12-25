@@ -3,7 +3,8 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { api, getStoredUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { money, shortDate } from "@/lib/format";
 import type { Dashboard } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
@@ -11,7 +12,7 @@ import { useRefresh } from "@/lib/useRefresh";
 export default function DashboardPage() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState("");
-  const currency = getStoredUser()?.currency ?? "USD";
+  const currency = useCurrency();
 
   const load = useCallback(() => {
     api<Dashboard>("/api/dashboard").then(setData).catch((err) => setError(err.message));
@@ -42,7 +43,7 @@ export default function DashboardPage() {
 
       <section className="grid gap-4 xl:grid-cols-[1.4fr_0.8fr]">
         <article className="card p-5">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">Cash flow</h2>
             <span className="chip">{money(data.monthCashFlow, currency)} this month</span>
           </div>
@@ -107,7 +108,7 @@ export default function DashboardPage() {
         <article className="card p-5">
           <h2 className="text-lg font-semibold">Insights</h2>
           <div className="mt-4 space-y-3">
-            {data.insights.map((item) => <p key={item} className="rounded-2xl bg-[var(--bg-soft)] p-3 text-sm">{item}</p>)}
+            {data.insights.map((item) => <p key={item} className="rounded-2xl bg-[var(--bg-soft)] p-3 text-sm leading-6">{item}</p>)}
           </div>
           <h3 className="mt-6 font-medium">Upcoming bills</h3>
           <div className="mt-3 space-y-2">

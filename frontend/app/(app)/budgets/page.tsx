@@ -1,21 +1,27 @@
 "use client";
 
-import { FormEvent, useCallback, useMemo, useState } from "react";
-import { api, getStoredUser } from "@/lib/api";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { money, monthLabel } from "@/lib/format";
 import type { Budget, Category } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
 
 export default function BudgetsPage() {
-  const currency = getStoredUser()?.currency ?? "USD";
-  const now = new Date();
-  const [year, setYear] = useState(now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth() + 1);
+  const currency = useCurrency();
+  const [year, setYear] = useState(2026);
+  const [month, setMonth] = useState(12);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    setYear(now.getFullYear());
+    setMonth(now.getMonth() + 1);
+  }, []);
 
   const load = useCallback(() => {
     Promise.all([

@@ -1,13 +1,14 @@
 "use client";
 
 import { FormEvent, useCallback, useState } from "react";
-import { api, getStoredUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { fullDate, money } from "@/lib/format";
 import type { Goal } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
 
 export default function GoalsPage() {
-  const currency = getStoredUser()?.currency ?? "USD";
+  const currency = useCurrency();
   const [goals, setGoals] = useState<Goal[]>([]);
   const [name, setName] = useState("");
   const [targetAmount, setTargetAmount] = useState("");

@@ -59,13 +59,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.replace("/login");
   }
 
-  if (!ready) {
-    return <div className="grid min-h-screen place-items-center muted">Loading your workspace…</div>;
-  }
-
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
-      <aside className="hidden border-r border-[var(--line)] p-5 lg:flex lg:flex-col">
+    <div className="min-h-screen md:grid md:grid-cols-[240px_1fr]">
+      {!ready ? <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--bg)] muted">Loading your workspace…</div> : null}
+      <aside className="hidden border-r border-[var(--line)] p-5 md:flex md:flex-col">
         <Link href="/dashboard" className="mb-8 flex items-center gap-3 text-lg font-semibold">
           <span className="grid h-11 w-11 place-items-center rounded-2xl bg-teal-400 text-teal-950">S</span>
           Spendumi
@@ -88,12 +85,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-h-screen flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] px-4 py-3 backdrop-blur-xl lg:px-8">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] px-4 py-3 backdrop-blur-xl md:px-8">
           <div className="flex items-center gap-3">
-            <button className="btn btn-ghost lg:hidden" onClick={() => setMenuOpen(true)}><Menu size={18} /></button>
+            <button className="btn btn-ghost md:hidden" onClick={() => setMenuOpen(true)}><Menu size={18} /></button>
             <div>
               <p className="text-sm muted">Personal finance</p>
-              <h1 className="text-lg font-semibold capitalize">{pathname.replace("/", "") || "overview"}</h1>
+              <h1 className="text-lg font-semibold">{nav.find((item) => item.href === pathname)?.label ?? "Overview"}</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -101,10 +98,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button className="btn btn-primary" onClick={() => setComposerOpen(true)}><Plus size={16} /> Add</button>
           </div>
         </header>
-        <main className="flex-1 px-4 py-5 pb-28 lg:px-8 lg:pb-8">{children}</main>
+        <main className="flex-1 px-4 py-5 pb-28 md:px-8 md:pb-8">{children}</main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg-elev)_92%,transparent)] px-2 py-2 backdrop-blur-xl lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--bg-elev)_92%,transparent)] px-2 py-2 backdrop-blur-xl md:hidden">
         {nav.slice(0, 4).map((item) => {
           const Icon = item.icon;
           return (
@@ -119,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
 
       {menuOpen ? (
-        <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setMenuOpen(false)}>
+        <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMenuOpen(false)}>
           <div className="absolute inset-y-0 left-0 w-72 bg-[var(--bg-elev)] p-5" onClick={(e) => e.stopPropagation()}>
             <div className="mb-6 flex items-center justify-between">
               <strong>Spendumi</strong>
@@ -154,17 +151,20 @@ function TransactionComposer({ onClose }: { onClose: () => void }) {
   const [categoryId, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
   const [payee, setPayee] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    const now = new Date();
+    setDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`);
     Promise.all([api<Account[]>("/api/accounts"), api<Category[]>("/api/categories")]).then(([acc, cats]) => {
       setAccounts(acc);
       setCategories(cats);
-      setAccountId(acc[0]?.id ?? "");
-      setTransferAccountId(acc[1]?.id ?? acc[0]?.id ?? "");
+      const primary = acc.find((item) => item.type === "Checking") ?? acc[0];
+      setAccountId(primary?.id ?? "");
+      setTransferAccountId(acc.find((item) => item.id !== primary?.id)?.id ?? primary?.id ?? "");
     });
   }, []);
 

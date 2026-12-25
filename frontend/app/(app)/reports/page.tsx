@@ -2,13 +2,14 @@
 
 import { useCallback, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { api, getStoredUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { money } from "@/lib/format";
 import type { Reports } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
 
 export default function ReportsPage() {
-  const currency = getStoredUser()?.currency ?? "USD";
+  const currency = useCurrency();
   const [data, setData] = useState<Reports | null>(null);
   const [error, setError] = useState("");
 

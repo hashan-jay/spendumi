@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { api, getStoredUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { fullDate, money } from "@/lib/format";
 import type { Account, Category, Transaction } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
 
 export default function TransactionsPage() {
-  const currency = getStoredUser()?.currency ?? "USD";
+  const currency = useCurrency();
   const [items, setItems] = useState<Transaction[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);

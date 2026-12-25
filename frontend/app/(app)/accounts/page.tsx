@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useState } from "react";
-import { api, getStoredUser } from "@/lib/api";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { money } from "@/lib/format";
 import type { Account } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
@@ -9,7 +10,7 @@ import { useRefresh } from "@/lib/useRefresh";
 const types = ["Checking", "Savings", "Credit", "Cash", "Investment", "Loan"];
 
 export default function AccountsPage() {
-  const currency = getStoredUser()?.currency ?? "USD";
+  const currency = useCurrency();
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [name, setName] = useState("");
   const [type, setType] = useState("Checking");

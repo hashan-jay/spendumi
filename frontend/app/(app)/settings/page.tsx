@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useState } from "react";
+import { FormEvent, useCallback, useEffect, useState } from "react";
 import { api, getStoredUser, saveUser } from "@/lib/api";
 import type { Category, User } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
@@ -8,14 +8,23 @@ import { useRefresh } from "@/lib/useRefresh";
 const currencies = ["USD", "EUR", "GBP", "LKR", "INR", "AUD", "CAD", "JPY"];
 
 export default function SettingsPage() {
-  const stored = getStoredUser();
-  const [fullName, setFullName] = useState(stored?.fullName ?? "");
-  const [currency, setCurrency] = useState(stored?.currency ?? "USD");
+  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [currency, setCurrency] = useState("USD");
   const [categories, setCategories] = useState<Category[]>([]);
   const [name, setName] = useState("");
   const [kind, setKind] = useState<"Expense" | "Income">("Expense");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const stored = getStoredUser();
+    if (stored) {
+      setEmail(stored.email);
+      setFullName(stored.fullName);
+      setCurrency(stored.currency);
+    }
+  }, []);
 
   const load = useCallback(() => {
     api<Category[]>("/api/categories").then(setCategories).catch((err) => setError(err.message));
@@ -47,7 +56,7 @@ export default function SettingsPage() {
     <div className="grid gap-4 xl:grid-cols-2 fade-up">
       <form onSubmit={saveProfile} className="card p-5">
         <h2 className="text-lg font-semibold">Profile</h2>
-        <p className="muted mt-1 text-sm">{stored?.email}</p>
+        <p className="muted mt-1 text-sm">{email}</p>
         <label className="mt-4 block text-sm">Full name</label>
         <input className="field mt-2" value={fullName} onChange={(e) => setFullName(e.target.value)} />
         <label className="mt-4 block text-sm">Currency</label>

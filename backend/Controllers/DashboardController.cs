@@ -101,7 +101,7 @@ public class DashboardController : ControllerBase
         else
         {
             if (expense > income && income > 0) insights.Add("Spending is ahead of income this month. Review flexible categories before month-end.");
-            if (income > expense) insights.Add($"You are cash-flow positive by {(income - expense):0.00} this month.");
+            if (income > expense) insights.Add($"You are cash-flow positive by {(income - expense):C} this month.");
             var top = spending.OrderByDescending(x => x.Amount).FirstOrDefault();
             if (top is not null) insights.Add($"{top.Name} is your largest spending category this month.");
             var over = budgetDtos.Where(x => x.Remaining < 0).ToList();

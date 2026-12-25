@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Spendumi.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+84e5e46c18c15bb6776fdbaa1cd6e3fd20315079")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c1a7641bc14029d2173a62d0bbf05ddbd132f0cd")]
 [assembly: System.Reflection.AssemblyProductAttribute("Spendumi.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Spendumi.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

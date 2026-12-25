@@ -1,22 +1,28 @@
 "use client";
 
-import { FormEvent, useCallback, useState } from "react";
-import { api, getStoredUser } from "@/lib/api";
+import { FormEvent, useCallback, useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import { useCurrency } from "@/lib/useCurrency";
 import { fullDate, money } from "@/lib/format";
 import type { Account, RecurringItem } from "@/lib/types";
 import { useRefresh } from "@/lib/useRefresh";
 
 export default function RecurringPage() {
-  const currency = getStoredUser()?.currency ?? "USD";
+  const currency = useCurrency();
   const [items, setItems] = useState<RecurringItem[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("Expense");
   const [frequency, setFrequency] = useState("Monthly");
-  const [nextDueDate, setNextDueDate] = useState(new Date().toISOString().slice(0, 10));
+  const [nextDueDate, setNextDueDate] = useState("");
   const [accountId, setAccountId] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const now = new Date();
+    setNextDueDate(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`);
+  }, []);
 
   const load = useCallback(() => {
     Promise.all([api<RecurringItem[]>("/api/recurring"), api<Account[]>("/api/accounts")]).then(([list, acc]) => {

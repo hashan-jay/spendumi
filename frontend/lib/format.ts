@@ -1,38 +1,45 @@
+const symbols: Record<string, string> = {
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  LKR: "Rs ",
+  INR: "₹",
+  AUD: "A$",
+  CAD: "C$",
+  JPY: "¥",
+};
+
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export function money(value: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value || 0);
+  const symbol = symbols[currency] ?? `${currency} `;
+  const negative = value < 0;
+  const [whole, fraction] = Math.abs(value || 0).toFixed(2).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${negative ? "-" : ""}${symbol}${grouped}.${fraction}`;
 }
 
 export function compactMoney(value: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value || 0);
+  const abs = Math.abs(value || 0);
+  if (abs >= 1000) return `${money(value / 1000, currency).replace(/\.00$/, "")}k`;
+  return money(value, currency);
+}
+
+function dateParts(value: string) {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  return { year, month, day };
 }
 
 export function shortDate(value: string) {
-  return new Date(value).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  const { month, day } = dateParts(value);
+  return `${months[month - 1]} ${day}`;
 }
 
 export function fullDate(value: string) {
-  return new Date(value).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  const { year, month, day } = dateParts(value);
+  return `${months[month - 1]} ${day}, ${year}`;
 }
 
 export function monthLabel(year: number, month: number) {
-  return new Date(year, month - 1, 1).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+  return `${months[month - 1]} ${year}`;
 }
